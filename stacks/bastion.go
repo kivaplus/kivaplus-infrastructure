@@ -15,11 +15,11 @@ func CreateBastionHost(scope constructs.Construct, vpc awsec2.Vpc, dbSecurityGro
 		AllowAllOutbound: jsii.Bool(true),
 	})
 
-	// Allow SSH access from anywhere (you can restrict this to your IP)
+	// Allow SSH access from anywhere (can be restricted later)
 	bastionSecurityGroup.AddIngressRule(
 		awsec2.Peer_AnyIpv4(),
 		awsec2.Port_Tcp(jsii.Number(22)),
-		jsii.String("Allow SSH access"),
+		jsii.String("Allow SSH access for database connection"),
 		jsii.Bool(false),
 	)
 

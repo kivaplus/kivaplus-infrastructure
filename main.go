@@ -1,10 +1,13 @@
 package main
 
 import (
-	"stacks/stacks"
+	"os"
+	"stacks/config"
 
 	"github.com/aws/aws-cdk-go/awscdk/v2"
 	"github.com/aws/jsii-runtime-go"
+
+	"stacks/stacks"
 )
 
 func main() {
@@ -12,19 +15,29 @@ func main() {
 
 	app := awscdk.NewApp(nil)
 
-	stacks.NewKivaPlusBackendStack(app, "KivaPlusBackendStack", &stacks.BackendStackProps{
+	// Get environment configuration
+	environment := config.GetEnvironmentFromContext(app)
+	cfg := config.GetConfig(environment)
+
+	// Create environment-specific stack names
+	// backendStackName := "KivaPlus-Backend-" + string(environment)
+	backendStackName := "KivaPlusBackendStack"
+
+	// Backend Stack
+	backendProps := &stacks.BackendStackProps{
 		StackProps: awscdk.StackProps{
 			Env:         env(),
-			Description: jsii.String("Backend API Stack com JWT e Secrets Manager"),
+			StackName:   jsii.String(backendStackName),
+			Description: jsii.String("KivaPlus Backend Infrastructure - " + string(environment)),
+			Tags: &map[string]*string{
+				"Environment": jsii.String(string(environment)),
+				"Project":     jsii.String("KivaPlus"),
+				"Stack":       jsii.String("Backend"),
+			},
 		},
-	})
+	}
 
-	// NewKivaPlusFrontendStack(app, "KivaPlusFrontendStack", &FrontendStackProps{
-	// 	StackProps: &awscdk.StackProps{
-	// 		Env:         env(),
-	// 		Description: jsii.String("Frontend Stack with Amplify"),
-	// 	},
-	// })
+	stacks.NewKivaPlusBackendStack(app, backendStackName, backendProps, cfg)
 
 	app.Synth(nil)
 }
@@ -32,26 +45,8 @@ func main() {
 // env determines the AWS environment (account+region) in which our stack is to
 // be deployed. For more information see: https://docs.aws.amazon.com/cdk/latest/guide/environments.html
 func env() *awscdk.Environment {
-	// If unspecified, this stack will be "environment-agnostic".
-	// Account/Region-dependent features and context lookups will not work, but a
-	// single synthesized template can be deployed anywhere.
-	//---------------------------------------------------------------------------
-	return nil
-
-	// Uncomment if you know exactly what account and region you want to deploy
-	// the stack to. This is the recommendation for production stacks.
-	//---------------------------------------------------------------------------
-	// return &awscdk.Environment{
-	//  Account: jsii.String("123456789012"),
-	//  Region:  jsii.String("us-east-1"),
-	// }
-
-	// Uncomment to specialize this stack for the AWS Account and Region that are
-	// implied by the current CLI configuration. This is recommended for dev
-	// stacks.
-	//---------------------------------------------------------------------------
-	// return &awscdk.Environment{
-	//  Account: jsii.String(os.Getenv("CDK_DEFAULT_ACCOUNT")),
-	//  Region:  jsii.String(os.Getenv("CDK_DEFAULT_REGION")),
-	// }
+	return &awscdk.Environment{
+		Account: jsii.String(os.Getenv("CDK_DEFAULT_ACCOUNT")),
+		Region:  jsii.String(os.Getenv("CDK_DEFAULT_REGION")),
+	}
 }
